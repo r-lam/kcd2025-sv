@@ -1,0 +1,17 @@
+{ 
+  "mcpServers": {
+    "argocd-mcp-stdio": { 
+      "type": "stdio", 
+      "command": "npx", 
+      "args": [ 
+         "argocd-mcp@latest", 
+         "stdio" 
+      ], 
+      "env": { 
+        "ARGOCD_BASE_URL": "https://argocd.example.org",
+        "ARGOCD_API_TOKEN": "${ARGOCD_API_TOKEN", 
+        "NODE_TLS_REJECT_UNAUTHORIZED": "0" 
+      } 
+    } 
+  }
+}

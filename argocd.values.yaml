@@ -1,0 +1,46 @@
+global:
+  domain: argocd.k8sdemos.click
+
+configs:
+  rbac:
+    policy.csv: |
+      p, role:ops, applications, get, */*, allow
+      p, role:ops, applications, sync, */*, allow
+      p, role:ops, logs, get, */*, allow
+      g, ${group1}, role:admin
+      g, ${group2}, role:ops
+  cm:
+    dex.config: |
+      logger:
+        level: debug
+        format: json
+      connectors:
+      - type: saml
+        id: aws
+        name: "AWS Identity Center"
+        config:
+          ssoURL: https://portal.sso.us-east-1.amazonaws.com/saml/assertion/${id}
+          caData: ${caData}
+          entityIssuer: https://argocd.example.org/api/dex/callback
+          redirectURI: https://argocd.example.org/api/dex/callback
+          usernameAttr: email
+          emailAttr: email
+          groupsAttr: groups
+  
+server:
+  params:
+    insecure: true
+  ingress:
+    enabled: true
+    controller: aws
+    annotations:
+      alb.ingress.kubernetes.io/group.name: k8s-alb
+      alb.ingress.kubernetes.io/backend-protocol: HTTPS
+      alb.ingress.kubernetes.io/certificate-arn: ${cert_arn}
+      alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+      alb.ingress.kubernetes.io/healthcheck-protocol: HTTPS
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+      alb.ingress.kubernetes.io/ssl-redirect: "443"
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      kubernetes.io/ingress.class: alb

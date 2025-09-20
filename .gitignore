@@ -1,0 +1,7 @@
+.ide
+.vscode/mcp.json
+tmp
+.key
+.pub
+.env
+.amazonq/mcp.json
